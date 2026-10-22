@@ -38,4 +38,11 @@ public class Pipe {
     public Rectangle getBounds() {
         return new Rectangle(x, y, WIDTH, height);
     }
+
+    public boolean intersects(int otherX, int otherY, int otherWidth, int otherHeight) {
+        return otherX < x + WIDTH &&
+                otherX + otherWidth > x &&
+                otherY < y + height &&
+                otherY + otherHeight > y;
+    }
 }

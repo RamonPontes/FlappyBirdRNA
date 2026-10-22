@@ -16,7 +16,7 @@ Treinar uma população de aves usando algoritmo genético e rede neural artific
   - Função de ativação: Sigmoid
 
 - **Algoritmo Genético**: 
-  - População de 1000 aves
+  - População padrão de 300 aves
   - Seleção dos melhores indivíduos
   - Mutação para diversificação
   - Evolução contínua
@@ -88,14 +88,20 @@ No arquivo `FlappyBird.java`:
 ```java
 public static final int WIDTH = 500;           // Largura da janela
 public static final int HEIGHT = 750;          // Altura da janela
-public static final boolean DEBUG = true;      // Mostrar inputs (debug)
+public static final boolean DEBUG = false;     // Mostrar inputs (debug)
 public static final boolean USER_PLAYING = false; // Controle manual
 ```
 
 No arquivo `Population.java`:
 
 ```java
-private static final int SIZE = 1000;          // Tamanho da população
+private static final int SIZE = 300;           // Tamanho da população
+```
+
+Para máquinas mais fortes, a população pode ser aumentada sem alterar o código:
+
+```text
+-Dflappy.population.size=1000
 ```
 
 ## 📊 Parâmetros da Evolução
@@ -155,4 +161,3 @@ Desenvolvido como projeto de aprendizado em Inteligência Artificial.
 ---
 
 **Divirta-se observando suas aves evoluírem! 🦅**
-

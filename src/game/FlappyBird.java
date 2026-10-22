@@ -6,7 +6,7 @@ import java.awt.*;
 public class FlappyBird {
     public static final int WIDTH = 500;
     public static final int HEIGHT = 750;
-    public static final boolean DEBUG = true;
+    public static final boolean DEBUG = false;
     public static final boolean USER_PLAYING = false;
 
     static void main() {

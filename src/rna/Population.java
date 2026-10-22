@@ -9,7 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Population {
-    private static final int SIZE = 1000;
+    // A smaller default keeps the simulation responsive on low-end machines.
+    // Override with -Dflappy.population.size=1000 when more individuals are needed.
+    private static final int SIZE = Integer.getInteger("flappy.population.size", 300);
 
     private static NeuralNetwork theBest;
     private static int bestScore = -1;

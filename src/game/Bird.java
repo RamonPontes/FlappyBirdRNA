@@ -4,7 +4,6 @@ import rna.NeuralNetwork;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.List;
 
 public class Bird {
     private static final byte SIZE = 40;
@@ -15,10 +14,12 @@ public class Bird {
     private final short X;
     private final NeuralNetwork neuralNetwork;
     private final Rectangle bound;
+    private final double[] inputs = new double[5];
 
     private short y;
     private byte velocity = 0;
     private int score = 0;
+    private PipePair nextPipe;
 
     public Bird() {
         this.X = (short) ((Math.random() * 50) + FlappyBird.WIDTH / 10);
@@ -42,14 +43,12 @@ public class Bird {
         velocity = (byte) Math.min(velocity + 1, MAX_VELOCITY);
         y += velocity;
 
-        List<Rectangle> goodZones = GamePanel.getGoodZoneBounds();
-        if (goodZones != null) {
-            goodZones.forEach(bounds -> {
-                if (getBound().intersects(bounds)) score++;
-            });
+        nextPipe = GamePanel.getNextPipe(this);
+        if (GamePanel.isInGoodZone(X, y, SIZE)) {
+            score++;
         }
 
-        if (neuralNetwork.predict(getInputs())) flap();
+        if (neuralNetwork.predict(getInputs(nextPipe))) flap();
     }
 
     public void flap() {
@@ -57,12 +56,9 @@ public class Bird {
     }
 
     public boolean verifyCollision() {
-        PipePair nextPipe = GamePanel.getNextPipe(this);
-        Rectangle bound = getBound();
-
         if (nextPipe != null &&
-                (bound.intersects(nextPipe.getTopPipe().getBounds()) ||
-                        bound.intersects(nextPipe.getBottomPipe().getBounds()))) {
+                (nextPipe.getTopPipe().intersects(X, y, SIZE, SIZE) ||
+                        nextPipe.getBottomPipe().intersects(X, y, SIZE, SIZE))) {
             return true;
         }
 
@@ -74,6 +70,10 @@ public class Bird {
         return bound;
     }
 
+    public int getX() {
+        return X;
+    }
+
     public int getScore() {
         return score;
     }
@@ -83,7 +83,7 @@ public class Bird {
     }
 
     public void drawInputs(Graphics g) {
-        double[] inputs = getInputs();
+        double[] inputs = getInputs(nextPipe);
 
         g.setColor(Color.WHITE);
         g.drawString("Y: " + inputs[0], X + SIZE + 5, y);
@@ -103,19 +103,16 @@ public class Bird {
         g.drawLine(birdCenterX, birdCenterY, (int) inputs[2], birdCenterY);
     }
 
-    private double[] getInputs() {
-        PipePair nextPipe = GamePanel.getNextPipe(this);
-
+    private double[] getInputs(PipePair nextPipe) {
         double nextPipeX = nextPipe != null ? nextPipe.getTopPipe().getX() : FlappyBird.WIDTH;
         double nextPipeOpeningY = nextPipe != null ? nextPipe.getPipeOpeningY() : FlappyBird.HEIGHT / 2.0;
         double nextPipeBottomY = nextPipe != null ? nextPipe.getPipeClosingY() : FlappyBird.HEIGHT / 2.0;
 
-        return new double[]{
-                y + SIZE / 2.0, // Y Position of the bird's center
-                velocity, // Vertical velocity of the bird
-                nextPipeX, // X Position of the next pipe
-                nextPipeOpeningY, // Y Position of the next pipe's opening
-                nextPipeBottomY // Y Position of the next pipe's bottom
-        };
+        inputs[0] = y + SIZE / 2.0;
+        inputs[1] = velocity;
+        inputs[2] = nextPipeX;
+        inputs[3] = nextPipeOpeningY;
+        inputs[4] = nextPipeBottomY;
+        return inputs;
     }
 }

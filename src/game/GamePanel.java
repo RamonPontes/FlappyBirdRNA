@@ -35,10 +35,12 @@ public class GamePanel extends JPanel implements ActionListener {
 
         pipes.forEach(pipe -> pipe.draw(g));
 
-        List<Rectangle> goodZones = getGoodZoneBounds();
-        if (goodZones != null && FlappyBird.DEBUG) {
+        if (FlappyBird.DEBUG) {
+            List<Rectangle> goodZones = getGoodZoneBounds();
             g.setColor(Color.RED);
-            goodZones.forEach(zone -> g.drawRect(zone.x, zone.y, zone.width, zone.height));
+            if (goodZones != null) {
+                goodZones.forEach(zone -> g.drawRect(zone.x, zone.y, zone.width, zone.height));
+            }
         }
 
         population.draw(g);
@@ -78,9 +80,23 @@ public class GamePanel extends JPanel implements ActionListener {
         return zones;
     }
 
+    public static boolean isInGoodZone(int x, int y, int size) {
+        for (int i = 0; i < pipes.size(); i++) {
+            PipePair pipe = pipes.get(i);
+            int startX = i != 0 ? pipes.get(i - 1).getTopPipe().getX() + Pipe.WIDTH : 0;
+            int endX = pipe.getTopPipe().getX() + Pipe.WIDTH;
+
+            if (x < endX && x + size > startX &&
+                    y < pipe.getPipeClosingY() && y + size > pipe.getPipeOpeningY()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static PipePair getNextPipe(Bird bird) {
         for (PipePair pipe : pipes) {
-            if (pipe.getTopPipe().getX() + Pipe.WIDTH > bird.getBound().x) {
+            if (pipe.getTopPipe().getX() + Pipe.WIDTH > bird.getX()) {
                 return pipe;
             }
         }

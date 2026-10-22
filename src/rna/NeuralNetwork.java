@@ -9,6 +9,7 @@ public class NeuralNetwork {
     private final byte numInputs;
     private final List<Neuron> hiddenLayer;
     private final Neuron outputNeuron;
+    private final double[] hiddenOutputs;
 
     public NeuralNetwork(byte numInputs, byte numHidden) {
         this.numInputs = numInputs;
@@ -19,6 +20,7 @@ public class NeuralNetwork {
         }
 
         outputNeuron = new Neuron(numHidden);
+        hiddenOutputs = new double[numHidden];
     }
 
     public NeuralNetwork(NeuralNetwork original, double mutationRate, double mutationAmount) {
@@ -30,6 +32,7 @@ public class NeuralNetwork {
         }
 
         outputNeuron = new Neuron(original.outputNeuron, mutationRate, mutationAmount);
+        hiddenOutputs = new double[hiddenLayer.size()];
     }
 
     public boolean predict(double[] inputs) {
@@ -38,8 +41,6 @@ public class NeuralNetwork {
                     "The input array length (" + inputs.length + ") does not match numInputs (" + numInputs + ")"
             );
         }
-
-        double[] hiddenOutputs = new double[hiddenLayer.size()];
 
         for (int i = 0; i < hiddenLayer.size(); i++) {
             hiddenOutputs[i] = hiddenLayer.get(i).forward(inputs);
