@@ -1,15 +1,17 @@
 package rna;
 
-import java.awt.*;
-import java.io.*;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class NeuralNetwork {
+public class NeuralNetwork implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final byte numInputs;
     private final List<Neuron> hiddenLayer;
     private final Neuron outputNeuron;
     private final double[] hiddenOutputs;
+    private double lastOutput;
 
     public NeuralNetwork(byte numInputs, byte numHidden) {
         this.numInputs = numInputs;
@@ -46,6 +48,31 @@ public class NeuralNetwork {
             hiddenOutputs[i] = hiddenLayer.get(i).forward(inputs);
         }
 
-        return outputNeuron.forward(hiddenOutputs) > 0.5;
+        lastOutput = outputNeuron.forward(hiddenOutputs);
+        return lastOutput > 0.5;
+    }
+
+    public int getNumInputs() {
+        return numInputs;
+    }
+
+    public int getHiddenSize() {
+        return hiddenLayer.size();
+    }
+
+    public double getHiddenOutput(int index) {
+        return hiddenOutputs[index];
+    }
+
+    public double getOutput() {
+        return lastOutput;
+    }
+
+    public double getHiddenWeight(int hiddenIndex, int inputIndex) {
+        return hiddenLayer.get(hiddenIndex).getWeights()[inputIndex];
+    }
+
+    public double getOutputWeight(int hiddenIndex) {
+        return outputNeuron.getWeights()[hiddenIndex];
     }
 }

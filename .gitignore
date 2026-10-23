@@ -1,5 +1,6 @@
 ### IntelliJ IDEA ###
 out/
+best_bird.nn
 !**/src/main/**/out/
 !**/src/test/**/out/
 .kotlin

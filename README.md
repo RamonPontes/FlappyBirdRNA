@@ -90,7 +90,27 @@ public static final int WIDTH = 500;           // Largura da janela
 public static final int HEIGHT = 750;          // Altura da janela
 public static final boolean DEBUG = false;     // Mostrar inputs (debug)
 public static final boolean USER_PLAYING = false; // Controle manual
+public static final boolean PLAYER_VS_AI = true; // Jogador contra a melhor IA
+public static final boolean PIPE_MOVEMENT_ENABLED = true; // Movimento vertical dos pipes
+public static final double PIPE_MOVEMENT_MIN_SPEED = 0.025;
+public static final double PIPE_MOVEMENT_MAX_SPEED = 0.070;
+public static final int PIPE_MOVEMENT_MIN_AMPLITUDE = 35;
+public static final int PIPE_MOVEMENT_MAX_AMPLITUDE = 85;
 ```
+
+Para jogar manualmente, altere `USER_PLAYING` para `true`. Use `Espaço` ou `W`
+para fazer o pássaro subir. Com `false`, a IA controla a população normalmente.
+Com `PLAYER_VS_AI` igual a `true` e `USER_PLAYING` igual a `true`, o jogador
+disputa contra a melhor IA ao mesmo tempo. Deixe `PLAYER_VS_AI` como `false`
+para jogar sozinho.
+No modo X1, a IA é carregada automaticamente do arquivo `best_bird.nn`; se o
+arquivo não existir, nenhuma IA aleatória será criada.
+Para diferenciar as aves, o jogador aparece com opacidade total e a IA com
+opacidade reduzida.
+
+Para deixar os pipes parados, altere `PIPE_MOVEMENT_ENABLED` para `false`.
+A velocidade e a amplitude são sorteadas entre os valores mínimo e máximo
+configurados acima para cada par de pipes.
 
 No arquivo `Population.java`:
 
@@ -108,7 +128,7 @@ Para máquinas mais fortes, a população pode ser aumentada sem alterar o códi
 
 - **Mutation Rate**: 0.1 (10% de chance de mutação)
 - **Mutation Amount**: 0.5 (amplitude da mutação)
-- **Pipe Spawn Interval**: 80 frames (frequência de aparecimento)
+- **Pipe Spawn Interval**: 60 frames (frequência de aparecimento)
 - **Pipe Gap**: 100 pixels (espaço entre tubos)
 
 ## 💾 Salvando/Carregando Modelos
@@ -119,6 +139,11 @@ O projeto permite salvar e carregar a melhor rede neural treinada:
 gamePanel.saveBest();   // Salva em "best_bird.nn"
 gamePanel.loadBest();   // Carrega de "best_bird.nn"
 ```
+
+Durante o jogo, use `Ctrl+S` para salvar a RNA atual e `Ctrl+L` para
+carregar a RNA salva. Ao carregar, a ave em execução é reiniciada usando
+exatamente os pesos salvos, sem mutação. Uma mensagem confirma cada operação
+ou informa caso ocorra algum erro.
 
 ## 📈 O que Observar
 

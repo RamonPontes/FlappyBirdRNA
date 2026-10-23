@@ -9,8 +9,8 @@ public class Pipe {
     public static final Image PIPE_IMAGE_BOTTOM = new ImageIcon("src/game/img/bottom.png").getImage();
 
     private final boolean isTop;
-    private final int height;
-    private final int y;
+    private int height;
+    private int y;
 
     private int x = FlappyBird.WIDTH;
 
@@ -33,6 +33,14 @@ public class Pipe {
 
     public int getX() {
         return x;
+    }
+
+    public void setY(int y) {
+        this.y = y;
+    }
+
+    public void setHeight(int height) {
+        this.height = height;
     }
 
     public Rectangle getBounds() {

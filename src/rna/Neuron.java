@@ -1,6 +1,10 @@
 package rna;
 
-public class Neuron {
+import java.io.Serializable;
+
+public class Neuron implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final double[] weights;
     private double bias;
 
@@ -33,6 +37,10 @@ public class Neuron {
             sum += weights[i] * inputs[i];
         }
         return sigmoid(sum);
+    }
+
+    public double[] getWeights() {
+        return weights.clone();
     }
 
     private double sigmoid(double x) {

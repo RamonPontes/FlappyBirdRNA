@@ -9,8 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GamePanel extends JPanel implements ActionListener {
-    private static final int PIPE_SPAWN_INTERVAL = 120;
+    public static final int NETWORK_PANEL_WIDTH = 360;
+    private static final int PIPE_SPAWN_INTERVAL = 60;
     private static final int MIN_PIPE_HEIGHT = 150;
+    private static final String BEST_BIRD_FILE = "best_bird.nn";
     private static final Image BACKGROUND_IMAGE = new ImageIcon("src/game/img/background.jpg").getImage();
 
     private static final List<PipePair> pipes = new ArrayList<>();
@@ -21,11 +23,39 @@ public class GamePanel extends JPanel implements ActionListener {
 
     public GamePanel() {
         setFocusable(true);
+        addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_S) {
+                    try {
+                        saveBest();
+                        showModelMessage("RNA salva com sucesso em best_bird.nn.");
+                    } catch (IllegalStateException error) {
+                        showModelError(error);
+                    }
+                    return;
+                }
+                if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_L) {
+                    try {
+                        loadBest();
+                        showModelMessage("RNA carregada com sucesso de best_bird.nn.");
+                    } catch (IllegalStateException error) {
+                        showModelError(error);
+                    }
+                    return;
+                }
+                if (FlappyBird.USER_PLAYING &&
+                        (e.getKeyCode() == KeyEvent.VK_SPACE || e.getKeyCode() == KeyEvent.VK_W)) {
+                    population.flapPlayer();
+                }
+            }
+        });
 
         population = new Population();
 
         timer = new Timer(16, this);
         timer.start();
+        requestFocusInWindow();
     }
 
     @Override
@@ -35,7 +65,7 @@ public class GamePanel extends JPanel implements ActionListener {
 
         pipes.forEach(pipe -> pipe.draw(g));
 
-        if (FlappyBird.DEBUG) {
+        if (FlappyBird.DEBUG && !FlappyBird.PLAYER_VS_AI) {
             List<Rectangle> goodZones = getGoodZoneBounds();
             g.setColor(Color.RED);
             if (goodZones != null) {
@@ -44,8 +74,28 @@ public class GamePanel extends JPanel implements ActionListener {
         }
 
         population.draw(g);
+        if (!population.getBirds().isEmpty()) {
+            NeuralNetworkVisualizer.draw(
+                    g,
+                    population.getBirds().get(0).getNeuralNetwork(),
+                    FlappyBird.WIDTH + 8,
+                    8,
+                    NETWORK_PANEL_WIDTH - 16,
+                    getHeight() - 16
+            );
+        }
 
-        if (!population.getBirds().isEmpty() && FlappyBird.DEBUG) {
+        if (FlappyBird.USER_PLAYING && population.isPlayerDead()) {
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("Arial", Font.BOLD, 28));
+            String message = "Você morreu!";
+            int messageWidth = g.getFontMetrics().stringWidth(message);
+            g.drawString(message, (getWidth() - messageWidth) / 2, getHeight() / 2);
+            g.setFont(new Font("Arial", Font.PLAIN, 18));
+            String instruction = "Pressione ESPAÇO para jogar novamente";
+            int instructionWidth = g.getFontMetrics().stringWidth(instruction);
+            g.drawString(instruction, (getWidth() - instructionWidth) / 2, getHeight() / 2 + 35);
+        } else if (FlappyBird.DEBUG && !FlappyBird.PLAYER_VS_AI && !population.getBirds().isEmpty()) {
             population.getBirds().get(0).drawInputs(g);
         }
     }
@@ -103,17 +153,47 @@ public class GamePanel extends JPanel implements ActionListener {
         return null;
     }
 
+    public static boolean collidesWithPipe(int x, int y, int size) {
+        for (PipePair pipe : pipes) {
+            if (pipe.getTopPipe().intersects(x, y, size, size) ||
+                    pipe.getBottomPipe().intersects(x, y, size, size)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void saveBest() {
-        population.saveBest("best_bird.nn");
+        population.saveBest(BEST_BIRD_FILE);
     }
 
     public void loadBest() {
-        population.loadBest("best_bird.nn");
+        population.loadBest(BEST_BIRD_FILE);
+    }
+
+    private void showModelError(IllegalStateException error) {
+        JOptionPane.showMessageDialog(
+                this,
+                error.getMessage(),
+                "Erro ao acessar a RNA",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+
+    private void showModelMessage(String message) {
+        JOptionPane.showMessageDialog(
+                this,
+                message,
+                "RNA",
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        updateGame();
+        if (!FlappyBird.USER_PLAYING || !population.isPlayerDead()) {
+            updateGame();
+        }
         repaint();
     }
 }
